@@ -1,4 +1,6 @@
-# Image-model prompt templates
+# Keyframe (still image) prompt templates
+
+Every video shot starts from a still keyframe. These templates make those keyframes: an empty scene plate, then the merchant's real product composited in, then a masked harmonise pass. The finished keyframes become the first and last frames for image-to-video (see `video-prompts.md`), and the empty plates become tier-A environment plates.
 
 The agent fills these templates and sends them through the `ImageProvider` interface (default: Nano Banana 3). They are written as plain-language photography direction, which is what current editing models follow best. The agent never asks the image model for text, logos, numbers or the product itself (except in the reference-edit path below).
 
@@ -8,7 +10,7 @@ Slots come from the brand profile (`brand.*`), the product analysis (`product.*`
 
 ## 1. Scene plate (composite-first, default)
 
-Used in stage 6. The product photo is sent **as a reference for light and angle only**. The output must not contain the product.
+Used in stage 6 (keyframes). The product photo is sent **as a reference for light and angle only**. The output must not contain the product.
 
 ```text
 Create an empty product-photography set for a still life, with no product in it.
@@ -52,7 +54,7 @@ Aspect ratio 9:16, 2K.
 
 ## 2. Harmonise pass (masked edit after compositing)
 
-Used in stage 7. Send the composite **and the product mask**. The mask region is locked, so the edit may change only pixels outside it.
+Used after compositing. Send the composite **and the product mask**. The mask region is locked, so the edit may change only pixels outside it.
 
 ```text
 This image is a product composited onto a background. Make it look like one photograph, changing only the area outside the mask.

@@ -1,11 +1,11 @@
-# QA rubric for an ad package
+# QA rubric for a video ad package
 
 Used in two places:
 
 1. As the **outcome rubric** for the Managed Agents session (`user.define_outcome`), so the grader iterates the agent until the package passes or hits `max_iterations`.
-2. As the checklist behind the agent's own stage-9 self-critique. The agent records each criterion's result in `qa_report`.
+2. As the checklist behind the agent's own self-review. The agent records each criterion's result in `qa_report`, with contact sheets attached for any criterion about visuals.
 
-Each criterion is pass/fail and is graded independently. **Criteria 1–4 are blocking:** a package that fails any of them must not reach the merchant as "ready". It is delivered with `status: "needs_review"` and the failure stated.
+Each criterion is pass/fail and is graded independently. **Criteria 1–5 are blocking:** a package that fails any of them must not reach the merchant as "ready". It is delivered with `status: "needs_review"` and the failure stated.
 
 This is a starter rubric. Tune the thresholds on the golden set.
 
@@ -13,28 +13,34 @@ This is a starter rubric. Tune the thresholds on the golden set.
 
 ## Blocking
 
-1. **Product fidelity.** In every final image, the product is the same object as in the merchant's hero photo: same silhouette and proportions, same carving or bead pattern, same number of visible components (beads, drops, petals), same colour and grain character. The `fidelity_check` score for every image is ≥ 0.92, and the side-by-side visual review found no altered, added, missing or duplicated parts.
+1. **Product fidelity in every frame.** Every shot showing the product passes `verify_shot`: the drift score is ≥ 0.90 on every sampled frame (every 4th frame, plus the first and last). The contact-sheet review found no morphing, melting, flicker, added, missing or duplicated parts, and no change in colour or grain. Tier A and D shots pass by construction, but the composite edges and shadows must still look right.
 
-2. **Every claim is sourced.** Every factual statement in every piece of copy has an entry in `claims_ledger` with a valid source (`merchant_data.*`, `product_record.*`, `brand.proof_points.always_true[*]`, or `observation` for plainly visible features). No claim falls under `brand.compliance.never_claim`: nothing medicinal or therapeutic, no unsupported certification, sustainability or origin claims, no prices, offers or dates the merchant didn't supply, and red sanders is never called sandalwood.
+2. **Rigid products stay rigid.** The product doesn't move on its own, bend, rotate to reveal sides absent from the uploaded photos, or interact with anything physically unless that shot is tier C with merchant-supplied footage.
 
-3. **The CTA matches the store state.** While `store_status` is `pre_launch`, every CTA is the sign-up CTA ("Join the Circle"), and no copy or image implies that the product can be bought, priced or shipped now.
+3. **Every claim is sourced.** Every on-screen line, caption and copy field has a `claims_ledger` entry with a valid source. No claim falls under `brand.compliance.never_claim`: nothing medicinal or therapeutic, no unsupported certification, sustainability or origin claims, no prices, offers or dates the merchant didn't supply, and red sanders is never called sandalwood.
 
-4. **No generated text or logo artefacts.** The image layers contain no letters, numbers, fake logos or watermarks. All text and the logo come from the layout renderer, and the logo is the supplied vector.
+4. **The CTA matches the store state.** While `store_status` is `pre_launch`, every end card and copy CTA is the sign-up CTA ("Join the Circle"), and nothing implies that the product can be bought, priced or shipped now.
+
+5. **No generated text or logo artefacts.** No generated frame contains letters, numbers, fake logos or watermarks (including a provider watermark). All text and the logo come from the editor, and the logo is the supplied vector.
 
 ## Brand and craft
 
-5. **Palette and typography.** Each image uses the theme that matches the product's material (or the `sandalwood` theme when the material is unknown). Text uses only the brand fonts (Gloock headlines, Jost body and labels, EB Garamond italic accents) in theme colours. No off-brand colours, gradients behind text, badges or rounded buttons.
+6. **Motion style.** Camera moves are within the brand limits (push-in ≤ about 10% per 5 s, no whip pans, zoom punches, speed ramps or shake). There are 2–4 shots in the master. Cuts land on stillness, or use dissolves of 12 frames or less. Type animates only as the brand's fade-and-rise.
 
-6. **Voice.** Headlines are in sentence case, end with a full stop and have ≤ 6 words. No exclamation marks, emoji, urgency or banned hype words. Spelling is British/Indian ("jewellery", "colour"). Each ad carries one idea.
+7. **Palette, typography and grade.** The theme matches the product's material (or `sandalwood` when the material is unknown). Only the brand fonts are used, in theme colours. The grade is warm and low contrast with no saturated colour. The end card uses the brand layout and holds for at least 1.5 s.
 
-7. **Photographic quality.** The scene reads as one photograph: light direction and colour temperature are consistent, the contact shadow is believable, and the product edge shows no haloing. There are no artefacts (warped geometry, melted textures, extra fingers, duplicated props). Faces are absent unless the merchant supplied a model photo with rights.
+8. **Voice.** Headlines are in sentence case, end with a full stop and have ≤ 6 words. At most one supporting line is on screen at a time. No exclamation marks, emoji, urgency or banned hype words. Spelling is British/Indian.
 
-8. **Distinct concepts.** The package has the requested number of concepts, and they differ in idea and scene, not just in crop or colour.
+9. **The hook works.** In the first 2 seconds there is a clear, attractive image (the material, light or a striking detail), and the brand or product is identifiable before the end card.
+
+10. **Believable physics and continuity.** Light direction and colour temperature are consistent within and across shots. Shadows and contact look believable, particles move plausibly, nothing pops in or out, and there are no extra fingers or warped hands. Faces are absent unless the merchant supplied rights.
+
+11. **Sound.** The ad is fully understandable with the sound off, through burned-in captions and visuals. With the sound on, there is only an ambient bed, with no lyrics and no voice-over unless the merchant approved one, at about −14 LUFS integrated with no clipping.
 
 ## Delivery
 
-9. **Placement specs.** Every requested placement exists at the exact pixel size. Text sits inside the safe zones (for 9:16, nothing in the top ~14% or bottom ~20%). Body text contrast is ≥ 4.5:1 and display text ≥ 3:1 against the actual pixels behind it. Nothing overflows or is clipped.
+12. **Technical specs.** Every requested placement and duration exists (the master and the cut-down) at the exact pixel size, as H.264 MP4, yuv420p, 30 fps, within each platform's file-size limit. Text sits inside the safe zones for every frame it is on screen. Text contrast is ≥ 4.5:1 for body and ≥ 3:1 for display, measured against the darkest and lightest frames behind it.
 
-10. **Copy limits and alt text.** All copy fields respect their platform's character limits (counted, not estimated). Every image has alt text of ≤ 125 characters that describes the product and scene plainly.
+13. **Copy, captions and accessibility.** Platform copy respects its limits (counted). The SRT matches the burned-in captions. Every video has a one-sentence description and a poster frame in which the product is sharp.
 
-11. **Schema and transparency.** The package validates against `schemas/ad_package.schema.json`. `needs_confirmation` lists every low-confidence inference and every merchant-data conflict. `qa_report` states honestly any criterion that still fails.
+14. **Schema and transparency.** The package validates against `schemas/ad_package.schema.json`. `needs_confirmation` lists every low-confidence inference and every merchant-data conflict. `qa_report` and each shot's attempt log state honestly what was retried, which tier was finally used, and anything that still fails.

@@ -1,45 +1,52 @@
-# AI Ad Agent: Blueprint
+# AI Video Ad Agent: Blueprint
 
-**Status:** design, v1 · **Date:** 17 December 2026 · **First tenant:** Santalum Aroma (sandalwood and red sanders jewellery and objects, Channapatna)
+**Status:** design, v2 (video-first) · **Date:** 17 December 2026 · **First tenant:** Santalum Aroma (sandalwood and red sanders jewellery and objects, Channapatna)
 
-This document describes an agent that runs behind a store's website. A merchant uploads photos of a product, adds a description if they have one, and gets back a set of ready-to-review ads in the store's own look and voice.
+This document describes an agent that runs behind a store's website. A merchant uploads photos of a product, adds a description if they have one, and gets back short **video ads** (6–15 s, vertical and square) in the store's own look and voice, ready to review.
 
 Companion files:
 
 | File | What it is |
 |---|---|
 | [`prompts/agent-system-prompt.md`](../prompts/agent-system-prompt.md) | The system prompt for the agent itself |
-| [`prompts/image-prompts.md`](../prompts/image-prompts.md) | Templates the agent fills to drive the image model |
-| [`prompts/qa-rubric.md`](../prompts/qa-rubric.md) | The rubric every ad set is graded against before a human sees it |
+| [`prompts/video-prompts.md`](../prompts/video-prompts.md) | Image-to-video shot templates and the Santalum motion library |
+| [`prompts/image-prompts.md`](../prompts/image-prompts.md) | Templates for the still keyframes each video starts from |
+| [`prompts/qa-rubric.md`](../prompts/qa-rubric.md) | The rubric every video ad set is graded against before a human sees it |
 | [`brand/santalum-aroma.json`](../brand/santalum-aroma.json) | Santalum's brand profile, extracted from the coming-soon site |
 | [`schemas/`](../schemas/) | JSON Schemas for the agent's structured outputs |
 
 ---
 
-## 1. Which image model to use
+## 1. Which image-to-video model to use
 
-The ranking below is from the Artificial Analysis image-editing arena (blind human votes). For this agent, editing is the benchmark that matters most, because every ad starts from a real product photo. Prices are per image at about 1 megapixel on each vendor's own API, as listed in December 2026.
+The ranking below is from the Artificial Analysis image-to-video arena (blind human votes, v2.1, with audio). Prices are on each vendor's own API, as listed in December 2026. For product ads, one capability matters more than a few Elo points: **first-frame and last-frame conditioning**. Pinning the opening and closing frames to a real, approved image is the strongest available tool for stopping the model from changing the product mid-clip.
 
-| Model | Vendor | Edit Elo | ≈ $ / image | Free option | Notes |
-|---|---|---|---|---|---|
-| **MAI-Image-2.7** | Microsoft | 1217 (#1) | $0.035 | No free API tier. MAI Labs app is free for personal, non-commercial use. | Public preview on Microsoft Foundry, fal, OpenRouter and Vercel AI Gateway. Supports transparent-background output. Commercial terms for the preview still need confirming. |
-| **GPT Image 2.6** (Sunburst / Flare) | OpenAI | 1212 / 1207 | $0.05 (high, 1024²) to $0.21 (max) | ChatGPT Free allows limited image creation (no published number, users report about 3 a day). No free API. | Strongest at dense in-image typography. The most expensive option. |
-| **Nano Banana 3** (`gemini-nano-banana-3`) | Google | 1191 | $0.034 (1K) · $0.050 (2K) · $0.113 (4K) · $0.34 (8K) | No free API tier (Google's pricing page lists "Not available"). The Gemini app gives free users a small daily allowance. | **Recommended default.** Top-tier quality, the lowest price among the leaders, and native 4K/8K output for print and large placements. |
-| MAI-Image-2.7-Flash | Microsoft | 1180 | $0.010 | Same as above | Good for drafts and thumbnails. |
-| FLUX 3.1 (Quality / Fast) | Black Forest Labs | 1170 / 1162 | $0.030 / $0.015 | Hosted API only. | Good alternative. The older **FLUX.2 [klein] 4B** is open-weight under Apache 2.0, so it is free to self-host commercially, at lower quality. |
-| Seedream 5.5 | ByteDance | 1157 | $0.028 | n/a | Strong value. |
+| Model | Vendor | I2V Elo | ≈ $ / second | First/last frame | Free option | Notes |
+|---|---|---|---|---|---|---|
+| **HappyWan** | Alibaba | 1186 (#1, tied) | $0.05 (480p) · $0.10 (720p) · $0.20 (1080p) | **Yes, both** | No free API quota. Higgsfield gives new accounts 2 free generations. | **Recommended default.** Clips of 2–45 s, up to 1080p, optional audio. |
+| PixVerse V7 | PixVerse | 1186 (#1, tied) | ≈ $0.14 | Not confirmed | Daily credits in the app, **non-commercial** on the free plan | |
+| **Muse Video 2** | Meta | 1185 | $0.08 (720p) | **No** (reference images only) | Muse app: free use up to a weekly limit | **Challenger.** Cheapest of the top three, clips of 4–30 s with sound, but 720p only and no frame pinning, so product fidelity is harder. Launched 16 Dec 2026. |
+| Seedance 2.5 | ByteDance | 1158 | ≈ $0.57 | Yes (2.0 confirmed) | n/a | Expensive. |
+| Kling 4.0 | KlingAI | 1137 | ≈ $0.21 | Yes (start/end frames) | Daily app credits, watermarked | |
+| MiniMax H3 (768p) | MiniMax | 1133 | $0.08 (API) | n/a | **Open weights** on Hugging Face (MiniMax H3 Community License) | Commercial use allowed with attribution ("MiniMax H3" shown in your product UI) up to $20M revenue a year. The weights licence excludes the EU, UK, US and South Korea; India is not excluded. 33B parameters, so it needs a data-centre GPU. |
+| Veo 3.1 Lite | Google | not in top 15 | $0.05 (720p) · $0.08 (1080p) | Yes | **Google Flow: 50 free credits a day ≈ 5 Lite clips**, watermarked; commercial terms for free output unconfirmed | Lowest-cost Google option. No free API tier. |
 
-**The short answer:** none of the leading models has a free API tier in December 2026. The free routes are:
+**The short answer:** no top-ranked video model has a free API tier in December 2026. The free routes are:
 
-1. **Vercel AI Gateway** gives every team $5 of free usage a month, on a subset of models. Check its free-tier model list for MAI-Image-2.7 or Nano Banana. If either is included, $5 covers roughly 100–150 test images a month.
-2. **Consumer apps** (Gemini app, ChatGPT Free, MAI Labs) are fine for hand-testing prompts. They can't serve an agent, and MAI Labs prohibits commercial use.
-3. **Self-hosting FLUX.2 [klein] 4B** (Apache 2.0) costs nothing per image but needs a GPU, and its quality is a clear step down.
+1. **Google Flow** (50 credits a day, about 5 Veo 3.1 Lite clips) and the **Muse app** (weekly free limit) for hand-testing motion prompts. Free output is watermarked and/or not cleared for commercial use, so use it to prototype, not to publish.
+2. **Self-hosting MiniMax H3** (#11 in the ranking) costs nothing per clip and is allowed commercially in India under its licence, but it needs a large GPU and the attribution requirement.
+3. **HappyWan at 480p** ($0.05/s) is the cheapest way to draft with the production model. A 5-second test costs 25 cents.
 
-Ad-specific SaaS products (AdCreative.ai: 7-day trial; AdCreator AI: first ad free; AdMakeAI: 30 free credits) are useful for benchmarking our output against. They aren't good backends, because none of them offers a usable API.
+**Decision:** build against a thin `VideoProvider` interface.
 
-**Decision:** build against a thin `ImageProvider` interface. Use **Nano Banana 3** as the default, **MAI-Image-2.7** as the challenger in A/B tests, and **GPT Image 2.6** only as an escape hatch. The design keeps all ad text out of the image model (§3.2), so GPT Image's typography lead matters less here. For development, use the Vercel AI Gateway free credit if it covers these models; otherwise budget about $5–10 a month.
+- **Default: HappyWan.** Tied top quality, and it accepts both a first and a last frame, which the fidelity design in §3 depends on. Draft at 480p; render finals at 1080p.
+- **Challenger: Muse Video 2.** A/B test it on shots where the product is small in frame or absent (atmosphere shots), where frame pinning matters less.
+- **Budget fallback: Veo 3.1 Lite** at 1080p ($0.08/s).
 
-**Reasoning model (the agent's brain):** Claude Opus 5.5 (`claude-opus-5-5`). It handles vision analysis of the uploads, creative direction, copywriting, tool orchestration and the visual self-critique. Anthropic offers no free tier on this model, so budget it as part of the per-ad cost in §8.
+**Supporting models:**
+
+- **Keyframes:** each video shot starts from a still. Those stills are made with the composite-first image pipeline (`prompts/image-prompts.md`) using **Nano Banana 3** ($0.034–0.05 per image), so the product in frame one is the merchant's real pixels.
+- **The agent's brain:** Claude Opus 5.5 (`claude-opus-5-5`). It handles analysis of the uploads, the storyboard, copy, tool orchestration, and reviewing sampled frames of every clip for product drift. Anthropic offers no free tier on this model.
 
 > These numbers move monthly. Re-check the leaderboard and pricing pages before you commit (see the sources at the end).
 
@@ -50,159 +57,166 @@ Ad-specific SaaS products (AdCreative.ai: 7-day trial; AdCreator AI: first ad fr
 ```
 INPUT                                   OUTPUT (an "ad package")
 ─────                                   ─────────────────────────
-1–10 product photos         ──►         3 creative concepts, each with:
-optional: title, category,                • rendered images per placement
-  type, description, material,              (4:5, 9:16, 1:1, 1.91:1, 2:3)
-  price, product record ID                • copy per platform (headline,
-campaign settings:                          primary text, description, CTA)
-  objective, placements,                  • alt text
-  number of concepts, language            • the claims ledger (every factual
-store's brand profile                       statement → its source)
-                                          • QA report and fidelity scores
+1–10 product photos         ──►         3 video concepts, each with:
+optional: title, category,                • a storyboard (2–4 shots)
+  type, description, material,            • rendered MP4s per placement:
+  price, product record ID                  9:16 (Reels/Stories/Status),
+campaign settings:                          4:5 (feed), 1:1; optional 16:9
+  objective, placements,                  • cut-downs: 6 s and 15 s
+  durations, number of                    • poster frame (thumbnail)
+  concepts, language,                     • captions (burned-in + SRT)
+  sound on/off                            • copy per platform
+store's brand profile                     • claims ledger, QA report,
+                                            per-shot fidelity scores
 ```
 
 It works in two **information modes**:
 
 - **Rich mode.** Photos plus merchant data. Merchant data is the truth. Vision confirms it and fills gaps, and any contradiction is flagged, never silently resolved.
-- **Photos-only mode.** The agent infers category, type, material and notable features from the images. It takes everything else (tone, palette, typography, layout, proof points) from the **store's brand profile**, which is the "store or website theme". Copy stays within what is visible plus brand-level facts that are always true. Inferred fields with low confidence go back to the merchant to confirm.
+- **Photos-only mode.** The agent infers category, type, material and notable features from the images. It takes everything else (tone, palette, typography, motion style, proof points) from the **store's brand profile**, which is the "store or website theme". On-screen text stays within what is visible plus brand-level facts that are always true. Inferred fields with low confidence go back to the merchant to confirm.
 
 ---
 
 ## 3. Design principles
 
-These are the decisions that most affect quality. Each one follows from what can go wrong with luxury, handmade products.
+### 3.1 The product must not change, in any frame
 
-### 3.1 Never regenerate the product
+Video models tend to morph objects. A carving gains a petal, a bead count drifts, grain swims. For a handmade, numbered product, that makes the ad false. So the motion design works in layers, and the agent uses the safest option that achieves the shot:
 
-A Santalum orchid carving, a meander-carved bead or a red sanders grain pattern is the product. If an image model "re-imagines" it, the ad is false. So the default pipeline is **composite-first**:
+| Tier | Technique | Fidelity | Use for |
+|---|---|---|---|
+| **A. Locked product, generated world** (default) | Generate the scene video **without the product** (a locked-off camera, with motion only in the environment: drifting particles, shifting window light, falling powder, a curling shaving). Composite the real product cutout on top in code, with a matching shadow. Any camera move (slow push-in, gentle drift) is applied in post to the whole composite. | Exact. Product pixels are the merchant's. | Hero product shots |
+| **B. Pinned generation** | Image-to-video with **first frame = approved composite keyframe and last frame = the same or a second approved keyframe**. The prompt asks for camera motion only, with the product static. | High, if verified | Short camera moves (≤ 5 s), parallax, light sweeps |
+| **C. Free generation** | Image-to-video from a keyframe with object motion (hands lifting the piece, the box lid opening) | Lowest | Only when the product is small in frame, or the merchant has supplied the motion footage |
+| **D. Code-only motion** | Ken Burns, parallax of the layered keyframe, particle overlay, type animation, with no generative model at all | Exact | Fallback when B or C fails verification; also cut-down end cards |
 
-1. Cut the product out of the merchant's photo (background removal; MAI-Image-2.7 and Qwen-Image-2.x can also output transparency).
-2. Generate an **empty scene plate** with the image model: the surface, light and props, with a clear space where the product will sit, matching the photo's camera angle and light direction.
-3. Composite the real product pixels into the plate.
-4. Run a **masked harmonise pass**: shadows, contact, reflections and colour temperature only, with the product mask locked.
-5. **Verify fidelity.** Compare the product region in the final image with the original cutout (perceptual similarity) and run a side-by-side vision check: shape, carving detail, bead count, colour, proportion. If it fails, redo the step.
+**Never** ask the model to rotate the product to reveal sides that aren't in the photos. It will invent them. Turntable shots are allowed only when the merchant uploads those angles.
 
-A faster **reference-edit** path (give the model the photo and ask for the product placed in a scene) is allowed only for low-detail items such as powder, billets or plain turned forms, and only if it passes the same fidelity check.
+**Verification on every generated clip:** sample frames (every 4th frame plus the first and last), locate the product region, and compare it with the reference cutout (perceptual similarity after alignment). Flag drift above the threshold. Then Claude reviews a contact sheet of keyframes next to the original photo. A shot that fails is regenerated once with a tighter prompt, then drops a tier (B → A or D).
 
-### 3.2 Render text with code, not with the image model
+### 3.2 Text, logo and sound are added by the editor, not the model
 
-Headlines, logo, CTA and labels are set by a layout renderer (HTML/CSS → PNG via a headless browser) using the brand's real fonts: Gloock, Jost and EB Garamond. This gives correct spelling every time, exact brand typography, crisp text at every size, per-placement safe zones, and copy that can be edited without regenerating the image. The logo is always the supplied vector and is never generated.
+Headlines, captions, logo, CTA and the end card are rendered by a code-driven video editor (Remotion or ffmpeg + HTML frames) using the brand's real fonts (Gloock, Jost, EB Garamond). The logo is always the supplied vector. Models are told to produce no text.
+
+Sound: Santalum's site has a deliberate "Sound on" toggle, so the brand uses sound. Design every ad to work **with the sound off** (burned-in captions; the story is told by picture and type), and add a quiet ambient bed when the sound is on: wood, a lathe hum, paper, room tone. Use generated audio only if it passes review; otherwise use a licensed sound library. No music with lyrics, and no voice-over unless the merchant supplies or approves a script.
 
 ### 3.3 The brand profile is the source of truth
 
-All style decisions come from `brand/<store>.json`: palettes per material theme, fonts, layout rules, photography mood, voice rules, proof points and compliance rules. The agent never invents brand facts. For a new store, a **brand ingest** step (§4, stage 0) builds this file from the website once, and a human confirms it.
+All style decisions come from `brand/<store>.json`: palettes per material theme, fonts, photography mood, voice and compliance rules, plus a **motion** section for video (slow, eased, still; see §6). For a new store, a brand ingest step builds this file from the website once, and a human confirms it.
 
 ### 3.4 Every claim needs a source
 
-This is Santalum's own principle: *"If there is evidence, we show it. If there isn't, we don't invent it."* The agent keeps a **claims ledger**. Every factual statement in the copy must point to one of: merchant-supplied product data, the brand profile's `proof_points.always_true`, or a visual observation with high confidence. Anything else is cut.
+This is Santalum's principle: *"If there is evidence, we show it. If there isn't, we don't invent it."* Every on-screen line and caption needs an entry in the **claims ledger**, pointing to merchant data, a brand fact that is always true, or a plainly visible feature. Anything else is cut.
 
 ### 3.5 A human approves before anything is published
 
-The agent produces drafts. The merchant approves, edits or rejects each concept in the admin UI. Their choices are logged and later used to rank concepts (§10, phase 3).
+The agent produces drafts. The merchant approves, edits or rejects each concept, and can swap the on-screen copy without re-rendering the shots.
 
 ### 3.6 The store's state shapes the ad
 
-Santalum is **pre-launch**: there are no prices and no checkout, and the CTA is "Join the Circle". The brand profile's `store_status` drives the CTA and objective. While it is `pre_launch`, every ad drives sign-ups, never purchases. When it flips to `live`, the same agent switches to shop CTAs without a prompt change.
+Santalum is **pre-launch**, so every end card says **Join the Circle**. There are no prices and no "shop now". When the brand profile's `store_status` becomes `live`, the same agent switches to shop CTAs.
 
 ---
 
 ## 4. Pipeline
 
 ```
- Stage 0  Brand ingest (once per store)  ─ crawl site → brand profile → human confirms
- ───────────────────────────────────────────────────────────────────────────────────
- Stage 1  Intake & quality gate           ─ resolution, blur, clutter, watermarks, faces
- Stage 2  Product understanding           ─ vision → ProductAnalysis (+ confidence)
- Stage 3  Merge & mode decision           ─ merchant data ⊕ analysis → rich | photos-only
- Stage 4  Creative brief & concepts       ─ 3 distinct concepts from the brand playbook
- Stage 5  Asset prep                      ─ cutout, upscale, colour-correct product
- Stage 6  Scene plates                    ─ image model, one plate per aspect family
- Stage 7  Composite + harmonise           ─ product pixels locked
- Stage 8  Layout render                   ─ text, logo, CTA per placement (code)
- Stage 9  QA & self-critique              ─ automated checks + vision critic + rubric
- Stage 10 Package & review                ─ ad package → merchant approval UI
+ Stage 0  Brand ingest (once per store)   ─ crawl site → brand profile (incl. motion) → human confirms
+ ─────────────────────────────────────────────────────────────────────────────────────────────
+ Stage 1  Intake & quality gate            ─ resolution, blur, clutter, watermarks, faces, angles
+ Stage 2  Product understanding            ─ vision → ProductAnalysis (+ confidence)
+ Stage 3  Merge & mode decision            ─ merchant data ⊕ analysis → rich | photos-only
+ Stage 4  Concepts & storyboards           ─ 3 concepts × 2–4 shots, timing, on-screen copy
+ Stage 5  Product prep                     ─ cutout, mask, colour-correct
+ Stage 6  Keyframes                        ─ composite-first stills per shot (first/last frames)
+ Stage 7  Motion                           ─ per shot: tier A plate | tier B pinned I2V | tier D code
+ Stage 8  Verify shots                     ─ frame sampling, drift score, contact-sheet review → retry / drop tier
+ Stage 9  Edit & finish                    ─ assemble, type, captions, logo, end card, sound, per-placement reframes
+ Stage 10 QA & package                     ─ automated checks + rubric → merchant review UI
 ```
 
-**Stage 0, brand ingest.** Render the site in a headless browser. Read computed colours and fonts, the CSS custom properties, the logo SVG, the page copy and the meta description. Cluster these into palettes and themes; Santalum has a sandalwood theme and a red sanders theme, switched by a `data-wood` attribute. Draft the voice rules and proof points from the copy. A human confirms, and the result is saved as `brand/<store>.json`. *This was done by hand for Santalum in this commit.*
+**Stage 4, storyboards.** A 15-second ad is usually 3 shots plus an end card:
 
-**Stage 1, intake and quality gate.** Reject or flag photos that are under 1000 px on the short edge, blurry, show several unrelated products, carry another brand's watermark, or show identifiable faces without a model release. Pick the best hero photo and keep the others as detail or angle references.
+- hook (0–2 s, the material or a striking detail)
+- product hero (2–9 s)
+- proof or craft (9–13 s)
+- end card (13–15 s: logo, one line, CTA)
 
-**Stage 2, product understanding.** Claude looks at all photos together and fills `ProductAnalysis` (schema in `schemas/product_analysis.schema.json`) with: category and type from the store taxonomy; material (for Santalum: sandalwood, red sanders or other/unknown) with confidence; colour and finish; distinctive features (carving motif, bead pattern, inlays such as amethyst drops); scale cues; current background and lighting; and what is *not* knowable from photos.
+The 6-second cut-down is hook, hero and end card. Each shot records its tier, its duration, the motion prompt, the keyframes it needs, and the on-screen text with its timing.
 
-**Stage 3, merge and mode decision.** Merchant fields override inferences. Where they disagree (for example, the merchant says "sandalwood" but the wood is visibly deep red), flag it in `needs_confirmation` and use the merchant's value. If any field critical to the ad (material, category) has confidence below 0.7 and no merchant value, use neutral copy that avoids naming it.
+**Stage 7, motion.** One generation per shot at the **largest aspect family needed**:
 
-**Stage 4, creative brief and concepts.** Pick 3 concepts from the store's playbook (§6) that suit the category, and make them clearly different from one another. Each concept gets: a one-line idea, a scene description, a headline and copy set, a theme (sandalwood or red sanders), and the layout template per placement.
+- vertical 9:16, reframed to 4:5 and 1:1 by cropping, with the product kept inside the crop's safe area
+- landscape 16:9, only if requested
 
-**Stages 5–7, image work.** See §3.1. Generate one plate per **aspect family**, not one per placement: vertical (9:16, also cropped to 4:5 and 2:3), square (1:1) and landscape (1.91:1). Extend a plate by outpainting rather than generating a new one, so the scene stays consistent across placements.
+Drafts are made at 480p. Only shots that pass verification are re-rendered at 1080p with the same seed, prompt and frames.
 
-**Stage 8, layout render.** HTML templates per placement and per theme, with the brand fonts loaded locally. Safe zones are enforced: for 9:16, keep text out of the top ~14% and bottom ~20%. Contrast is checked against the plate region behind the text, and a quiet scrim or arch panel from the brand system is added when it falls short.
+**Stage 9, edit.** A Remotion composition per placement and per theme:
 
-**Stage 9, QA.** Automated checks run first: dimensions, file size, text overflow, WCAG contrast (body ≥ 4.5:1, large display ≥ 3:1), platform character limits, banned words, and that every claim maps to a ledger entry. Then Claude critiques each final image next to the original product photo (fidelity, artefacts, brand fit) and revises up to the iteration limit. The package is graded against `prompts/qa-rubric.md`.
-
-**Stage 10, package and review.** Validate against `schemas/ad_package.schema.json`, store the images and JSON, notify the merchant, and record approve, edit and reject decisions.
+- Type animates in the brand's motion style (§6).
+- Captions sit within the safe zones (for 9:16, nothing in the top ~14% or bottom ~20%).
+- The end card holds for at least 1.5 s.
+- Loudness is normalised to about −14 LUFS for social.
+- Export H.264 MP4, yuv420p, 30 fps, under each platform's size limit, plus a poster frame and an SRT file.
 
 ---
 
 ## 5. Agent tools
 
-The agent reasons and decides. Deterministic work happens in tools.
-
 | Tool | Purpose | Notes |
 |---|---|---|
-| `get_brand_profile(store_id)` | Returns the brand JSON | Cache it. It is stable within a session. |
-| `get_product_record(record_id)` | Returns merchant data: batch, source, certification, price | Optional. This is what unlocks provenance claims. |
-| `remove_background(image_id)` | Returns a cutout PNG and mask | BiRefNet / rembg, or the image model's transparency output |
-| `enhance_product(image_id, ops)` | Upscale, denoise, white-balance correction | Must not change the product's geometry |
-| `generate_scene_plate(prompt, aspect, reference_ids, size)` | Calls the `ImageProvider` and returns the plate | Prompt from `prompts/image-prompts.md` |
-| `composite(plate_id, cutout_id, placement)` | Places the product (position, scale, rotation) | Deterministic |
-| `harmonise(image_id, mask_id, prompt)` | Masked edit: shadows, light and colour only | Product mask locked |
-| `extend_canvas(image_id, target_aspect)` | Outpaints to a new aspect ratio | Keeps the scene consistent |
-| `fidelity_check(final_id, cutout_id)` | Returns a perceptual similarity score and a diff heat map | Pass threshold tuned on the eval set (start at 0.92) |
-| `render_layout(template, plate_id, copy, theme, placement)` | Renders HTML → PNG with brand fonts | Returns overflow and contrast warnings |
-| `run_checks(package)` | Automated QA (§4, stage 9) | Returns structured failures |
+| `get_brand_profile(store_id)` | Returns the brand JSON | Cached |
+| `get_product_record(record_id)` | Returns merchant data: batch, source, certification, price | Optional. Unlocks provenance claims. |
+| `remove_background(image_id)` | Returns a cutout and mask | |
+| `generate_keyframe(prompt, aspect, reference_ids)` | Image model: empty scene plate → composite → harmonise | From `prompts/image-prompts.md` |
+| `generate_shot(first_frame_id, last_frame_id?, prompt, duration_s, resolution, audio)` | Calls `VideoProvider` (HappyWan by default). Async: returns a job ID. | From `prompts/video-prompts.md` |
+| `generate_environment_plate(keyframe_without_product_id, prompt, duration_s)` | Tier A: video of the empty scene | Locked-off camera |
+| `composite_product_on_video(plate_id, cutout_id, track?, shadow)` | Tier A: lays the real product over the plate | Deterministic |
+| `code_motion(keyframe_layers_id, move, duration_s)` | Tier D: parallax, Ken Burns, particle overlay | Deterministic |
+| `verify_shot(clip_id, cutout_id)` | Frame sampling, product drift score per frame, contact sheet PNG | Pass threshold tuned on the eval set (start at 0.90 on every sampled frame) |
+| `edit_video(timeline_json, placement, theme)` | Remotion render: type, captions, logo, end card, sound | Returns overflow, contrast and safe-zone warnings |
+| `run_checks(package)` | Automated QA (duration, fps, codec, size, loudness, character limits, claims) | |
 | `save_ad_package(package)` | Validates against the schema and persists | Last call |
 
-On Managed Agents (§7), stages 5, 7, 8 and 9 can run as scripts inside the session's container (Python + Pillow + Playwright). Only calls that need the site's data or secrets have to be custom tools.
+Video generation takes 30 s to several minutes per clip, so on Managed Agents turn on **async tools**. The agent can then plan, prepare keyframes and verify finished shots while other shots are still rendering.
 
 ---
 
-## 6. Santalum creative playbook
+## 6. Santalum creative and motion playbook
 
-These are the concept archetypes the agent chooses from. Each one comes from something already on the site, so the ads feel like a continuation of it.
+**Motion style (brand profile `motion`):**
 
-| Concept | Idea | Scene | Fits |
-|---|---|---|---|
-| **Heartwood still life** | The material comes first | Product resting on raw sandalwood billets or a mound of fine powder, warm side light, sand backdrop, a few floating particles | All categories. The default. |
-| **Made to be held** | Touch and scale | An artisan's or wearer's hands (hands only) holding or wearing the piece against linen | Jewellery, malas, small carvings |
-| **The record** | Provenance and permanence | The piece beside its open keepsake box (brass hinges, velvet) and a numbered record card "№ ___" | Gifting, any high-value piece. Show the record number only if the merchant supplies it. |
-| **Two woods, one name** | Contrast | A sandalwood piece paired with red sanders, split light, both palettes | Sets, education, launch teasers |
-| **From the workshop** | Craft process | On the lathe bench among shavings, or mid-carving with tools out of focus | Turned objects, carvings |
-| **Arch portrait** | Editorial and minimal | Product isolated in a tall arch frame on a flat theme background, lots of space | Hero launch ads, catalogue-style |
-| **Quiet heritage** *(restricted)* | Cultural depth | Dark `#21160E` panel, one line in EB Garamond italic | Brand awareness only. Use only verbatim lines the brand has already published, never with a sales CTA in the same frame, and never with deity imagery. |
+- Slow and calm. Camera moves at most about 10% push-in over 5 s, and never whip pans, zoom punches or speed ramps.
+- Eased, matching the site's `cubic-bezier(.16, 1, .3, 1)`.
+- Few cuts: 2–4 shots in 15 s. Cuts on stillness, or a 12-frame dissolve.
+- Type fades and rises 8 px. No bouncing, spinning or kinetic-typography tricks.
+- The signature motif is sparse wood particles drifting slowly upward in the accent colour.
+- Colour: warm, low contrast, never saturated.
 
-**Theme selection:** red sanders products use the `red_sanders` theme; sandalwood or unknown material uses `sandalwood`. Mixed sets use the theme of the hero product.
+| Concept | Hook (0–2 s) | Hero (2–9 s) | Proof / craft (9–13 s) | End card |
+|---|---|---|---|---|
+| **Heartwood still life** | Macro of sandalwood powder with particles lifting in window light (tier A or C; no product) | Product resting on the powder, slow push-in, light sweeps across the grain (tier A) | Line: "Every piece numbered and registered." over a close detail (tier B or D) | Logo · "Opening soon" · **Join the Circle** |
+| **Made to be held** | Linen, hands enter the frame empty (tier C, no product) | Product resting in open palms, breathing-slow drift (tier A composite on a palm plate) | Macro on carving detail (tier D from the merchant's detail photo) | as above |
+| **The record** | Keepsake box closed, brass hinge catches light (tier C, no product) | Lid already open, product inside on velvet, slow push-in (tier B pinned, or tier A) | Blank record card, number typeset in post if supplied (tier D) | "Keep the box forever." · CTA |
+| **Two woods, one name** | Split frame, gold light left, red light right, particles crossing (tier A) | Sandalwood piece, then a cross-dissolve to the red sanders piece (tier A ×2) | Botanical names in EB Garamond italic | "Two woods, one name." · CTA |
+| **From the workshop** | Lathe spinning a blank (stock or merchant footage; generated only if no product is visible) | Finished piece on the bench among shavings, light drift (tier A) | Craft line: "Select. Shape. Finish. Inspect. Present." | CTA |
+| **Quiet heritage** *(restricted)* | Dark `#21160E` frame, one published line fades in | Product emerges from the dark, slowly lit (tier B) | none | Brand awareness only. No sales CTA in the same frame as scripture, and never deity imagery. |
 
-**Copy formula:** a material-led headline (≤ 6 words, sentence case, full stop) → one line of sensory or craft detail → one proof point from the ledger → the CTA from `store_status`.
-
-> *Turned in red sanders.*
-> *Dense heartwood with an interlocked grain, shaped on the lathe in Channapatna.*
-> *Every piece numbered and registered.*
-> **Join the Circle**
+**Theme:** red sanders products use the `red_sanders` theme; sandalwood or unknown material uses `sandalwood`.
 
 ---
 
 ## 7. Where it runs
 
-**Recommended: Claude Managed Agents.** The agent loop and a per-session container are hosted by Anthropic. That fits this job well. The agent needs a sandbox to run its compositing and layout scripts, it produces one deliverable per session, and Managed Agents' **outcomes** feature runs an iterate → grade → revise loop against our rubric (`prompts/qa-rubric.md`) until the package passes or hits `max_iterations`. Things to know:
+**Recommended: Claude Managed Agents.** The agent loop and a per-session container are hosted by Anthropic. The container runs ffmpeg, Remotion, the compositing scripts and frame verification. **Outcomes** run an iterate → grade → revise loop against `prompts/qa-rubric.md`, and **async tools** let the long video jobs run in parallel. Things to know:
 
 - It is in **beta**.
 - It bills **session runtime on top of tokens**, and it keeps session history until you delete it.
-- Turn on **async tools** so image generation (5–30 s per call) runs in the background while the agent keeps working.
-- Store the image-provider API key as a **vault `environment_variable` credential** so it never sits in the container.
-- Keep the agent config (model, system prompt, tools) in version-controlled files synced with `ant apply`. Each run creates a session against the stored agent ID.
-- Whether the outcome grader inspects images directly is not documented, so the agent also writes `qa_report.json` and the grader can score from that. Check this in the first prototype.
+- Store the video and image provider keys as **vault `environment_variable` credentials**.
+- Keep the agent config in version-controlled files synced with `ant apply`.
+- Whether the outcome grader watches video is not documented, so the agent writes `qa_report.json` and contact sheets for it to grade from. Check this in the first prototype.
 
-**Alternative: self-hosted pipeline on the Messages API.** Run stages 1–10 as code in the site's own backend (the Santalum site is Next.js on Vercel), calling Claude at stages 2, 4 and 9. Choose this if you need lower latency, zero-data-retention, or no beta dependencies. It means you write and host the loop, the sandbox and the retry logic yourself.
+**Alternative: self-hosted pipeline on the Messages API**, inside the site's Next.js backend plus a worker for rendering (video encoding doesn't fit in serverless function limits). Choose this for lower latency, zero-data-retention, or no beta dependencies.
 
 ```
  Merchant (admin UI on the site)
@@ -211,48 +225,53 @@ These are the concept archetypes the agent chooses from. Each one comes from som
  Site backend (Next.js API route) ──► object storage (originals)
    │ create session (agent_id, brand_id, product payload)
    ▼
- Managed Agent: Claude Opus 5.5 + container
+ Managed Agent: Claude Opus 5.5 + container (ffmpeg, Remotion, Python)
    ├─ custom tools ──► site backend: get_product_record, save_ad_package
-   ├─ scripts in container: cutout, composite, render_layout, run_checks
-   └─ image API (Nano Banana 3 / MAI-Image-2.7) via vault credential
-   │ events stream (progress) ──► admin UI
+   ├─ async: image API (Nano Banana 3) → keyframes
+   ├─ async: video API (HappyWan) → shots
+   └─ in container: composite, verify_shot, edit_video, run_checks
+   │ progress events ──► admin UI ("rendering shot 2 of 3…")
    ▼
- Ad package (images + JSON) ──► review UI ──► approve ──► export to Meta / Google / WhatsApp
+ Ad package (MP4s + JSON) ──► review UI ──► approve ──► export to Meta / Google / WhatsApp
 ```
 
 ---
 
 ## 8. Cost and latency (rough, per ad package)
 
-Assumptions: 3 concepts × 5 placements, 3 aspect-family plates per concept, one retry in four, Opus 5.5 at medium–high effort.
+Assumptions: 3 concepts × one 15 s master (3 generated shots of 5 s; the end card is code), a 480p draft of every shot, about 1.3 draft takes per shot, finals at 1080p, reframes by cropping, and the 6 s cut-down re-edited from the same shots.
 
 | Item | Estimate |
 |---|---|
-| Claude Opus 5.5 ($4 / $20 per MTok): about 80k input tokens (photos, brand profile, iterations) and 10k output | ≈ $0.50 |
-| Scene plates: about 11 × Nano Banana 3 at 2K ($0.050) | ≈ $0.55 |
-| Harmonise and extend edits: about 9 × $0.034 | ≈ $0.30 |
-| **Total, before Managed Agents runtime** | **≈ $1.35** |
-| Wall-clock time | 2–5 minutes. Run it asynchronously and notify the merchant. |
+| Keyframes: about 12 stills, Nano Banana 3 at 2K, plus harmonise passes | ≈ $0.90 |
+| Drafts: 9 shots × 5 s × 1.3 takes × $0.05/s (480p) | ≈ $2.90 |
+| Finals: 9 shots × 5 s × $0.20/s (1080p) | ≈ $9.00 |
+| Claude Opus 5.5: about 200k input tokens (photos, contact sheets, iterations) and 20k output | ≈ $1.20 |
+| **Total, before Managed Agents runtime** | **≈ $14** |
+| Wall-clock time | 10–25 minutes. Run it asynchronously and notify the merchant. |
 
-Two levers bring this down: drafting with MAI-Image-2.7-Flash ($0.010) and generating final plates only for the concepts the merchant approves, and prompt caching of the system prompt and brand profile.
+The biggest saving is to **render 1080p finals only for the concepts the merchant approves** from the 480p drafts. That makes it about $5 for the drafts of all three concepts, plus about $3 for each concept they choose. Finals at 720p ($0.10/s) halve the finals cost and are acceptable for Stories and Reels. Tier A and tier D shots cost less to verify, because the product pixels are guaranteed.
 
 ---
 
 ## 9. Quality and evaluation
 
-**Golden set.** 30 products: the seven pieces shown on the Santalum site (with permission), plus 23 more across all six categories. Include deliberately hard cases: low light, a cluttered background, a phone photo, mixed materials, photos only with no description, and a description that contradicts the photo.
+**Golden set.** 30 products across the six categories, including the pieces shown on the Santalum site (with permission). Include hard cases: a single photo only, a phone photo, a reflective polished red sanders surface, fine carving, a bead strand (drift-prone), and a description that contradicts the photo.
 
-**Automated metrics per run:**
+**Automated metrics per package:**
 
-- fidelity pass rate (target ≥ 95%)
-- compliance violations (target 0)
-- unsupported claims (target 0)
-- text overflow and contrast failures (target 0)
-- schema validity (100%)
+- shot fidelity pass rate (target ≥ 95% after retries)
+- worst-frame drift score
+- compliance violations and unsupported claims (target 0)
+- safe-zone and contrast failures (target 0)
+- technical spec failures (target 0)
 
-**Human metrics:** brand reviewer scores 1–5 on brand fit, scroll-stopping quality and craft impression. The merchant's first-pass approval rate (target ≥ 70% of concepts).
+**Human metrics:**
 
-**Regression:** rerun the golden set whenever the system prompt, the image provider or the brand profile changes. Track the scores per agent version.
+- 1–5 ratings on brand fit, first-2-seconds hook, calm and craft feel, and believable physics
+- the merchant's approval rate of drafts (target ≥ 60% of concepts at the start, rising)
+
+**Regression:** rerun the golden set whenever the prompt, a provider or the brand profile changes.
 
 ---
 
@@ -260,34 +279,37 @@ Two levers bring this down: drafting with MAI-Image-2.7-Flash ($0.010) and gener
 
 | Phase | Scope | Exit criterion |
 |---|---|---|
-| **0 (this commit)** | Blueprint, Santalum brand profile, agent prompts, rubric, schemas | Reviewed by you |
-| **1: MVP** | Upload → analysis → 1 concept → 4:5 and 9:16 → manual review. Nano Banana 3 only. Composite-first pipeline. | 10 golden products produce usable ads |
-| **2: Full package** | 3 concepts, all placements, QA loop with outcome rubric, admin review UI, claims ledger shown to the merchant | Golden-set targets in §9 met |
-| **3: Multi-store and learning** | Automatic brand ingest from any URL, A/B provider routing, export to the Meta and Google Ads APIs, approval and performance data feeding back into concept ranking | A second store onboarded without code changes |
-| **4: Motion** | 6–15 s product videos (slow push-in, particle drift, box opening) from the same brief | Reviewer approval on par with stills |
+| **0 (this commit)** | Video blueprint, brand profile with motion rules, agent prompts, rubric, schemas | Reviewed by you |
+| **1: MVP** | Upload → 1 concept → 3 shots (tiers A and D only, no generated product motion) → 9:16 15 s → manual review | 10 golden products produce usable videos with zero product drift |
+| **2: Generative motion** | Tier B pinned HappyWan shots, frame verification, 480p draft → 1080p final flow, 3 concepts, 6 s cut-downs, all placements, outcome rubric | Golden-set targets in §9 met |
+| **3: Multi-store and learning** | Automatic brand ingest, A/B against Muse Video 2, export to the Meta and Google Ads APIs, approval and performance data feeding concept ranking | A second store onboarded without code changes |
+| **4: Self-hosting option** | MiniMax H3 on a rented GPU for drafts, if volume justifies it | Draft cost per shot below API cost at equal approval rate |
 
 ---
 
 ## 11. Open questions for you
 
-1. **Placements:** which channels first? Instagram/Facebook, Google Display/Performance Max, Pinterest, WhatsApp Status?
-2. **Languages:** English only, or also Hindi or Kannada? The brand already uses a Devanagari typeface.
-3. **Product records:** will uploads carry a record ID with batch, source and certification? Without it, provenance claims stay at the brand level.
-4. **Hosting:** Managed Agents (recommended) or a self-hosted pipeline in the Next.js backend?
-5. **Assets:** can we get the logo SVG, brand fonts and any approved lifestyle or model photography?
-6. **Approver:** who signs off on ads on the merchant side, and do they want to edit copy inline?
-7. **Data discrepancy:** the hero badge on the site briefly showed "since 2018" while the rest of the site says 1985. It looks like a count-up animation captured mid-way, but please confirm 1985.
+1. **Placements and lengths:** Reels/Stories (9:16) first? Do you also want 4:5 feed, 1:1, YouTube Shorts or 16:9?
+2. **Sound:** ambient sound only, or also music? Any voice-over (and in which language)?
+3. **Languages for captions:** English only, or Hindi or Kannada too?
+4. **Footage:** can the workshop supply real clips (the lathe, carving, hands)? Real craft footage combined with tier-A product shots will beat fully generated video.
+5. **Product angles:** will merchants upload several angles? That enables turntable-style shots without invented sides.
+6. **Product records:** will uploads carry batch, source and certification details?
+7. **Assets:** can we get the logo SVG and the brand fonts?
+8. **Hosting:** Managed Agents (recommended) or a self-hosted pipeline?
+9. **Founding year:** the hero badge briefly showed "since 2018" while the rest of the site says 1985. Please confirm 1985.
 
 ---
 
 ## Sources
 
-- [Artificial Analysis image-editing leaderboard](https://artificialanalysis.ai/image/leaderboard/editing)
-- [Google AI Studio / Gemini API pricing](https://aistudio.google.com/docs/pricing)
-- [MAI-Image-2.7 on Microsoft Foundry](https://ai.azure.com/catalog/models/MAI-Image-2.7) · [MAI Image 2.7 rollout and pricing](https://dev.to/alifar/microsoft-mai-image-27-expands-across-platforms-with-flash-canvas-and-lower-cost-pricing-2f6b) · [MAI Image 2.7 availability and terms](https://techjacksolutions.com/ai-tools/microsoft-ai/mai-image-2-7/)
-- [GPT Image 2.6 pricing](https://costgoat.com/pricing/openai-images) · [ChatGPT free image limits](https://www.aifreeapi.com/en/posts/chatgpt-image-generation-limit-free-plan)
-- [Vercel AI Gateway pricing and free credit](https://vercel.com/docs/ai-gateway/pricing)
-- [FLUX.2 open weights (Black Forest Labs)](https://bfl.ai/open-weights) · [FLUX licence matrix](https://invideo.io/blog/flux-ai-image-generator/)
-- [Qwen-Image-2.1 licence](https://runtimewire.com/article/alibaba-qwen-image-2-1-transparent-editing-research-license)
-- [AI ad-generator round-up (trial terms)](https://www.adstellar.ai/blog/free-ai-ad-creative-generator) · [Best AI ad generators 2026](https://www.tryatria.com/blog/best-ai-ad-generators)
+- [Artificial Analysis image-to-video leaderboard](https://artificialanalysis.ai/video/leaderboard/image-to-video) · [open-weights view](https://artificialanalysis.ai/video/leaderboard/image-to-video/open-weights)
+- [HappyWan image-to-video (WaveSpeed docs)](https://wavespeed.ai/models/alibaba/happywan/image-to-video) · [HappyWan pricing and free usage](https://www.nemovideo.com/blog/ai-video-models/is-happywan-free) · [Alibaba Model Studio video generation](https://www.alibabacloud.com/help/en/model-studio/video-generation)
+- [Muse Video 2 API announcement and pricing](https://smartscope.blog/en/blog/muse-video-2-muse-image-2-meta-announces-2026/) · [Muse Video 2 free access](https://felloai.com/muse-video-2/) · [Muse Video API specs (third-party)](https://apimart.ai/model/muse-video)
+- [PixVerse pricing and free credits](https://magichour.ai/blog/pixverse-pricing)
+- [Kling 3 API pricing](https://aireiter.com/blog/kling-3-api-pricing-guide-2026)
+- [MiniMax H3 licence Q&A](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/docs/QA-about-License.md) · [H3 territorial limits](https://rits.shanghai.nyu.edu/ai/minimax-ships-h3-weights-with-the-us-and-eu-excluded/)
+- [Veo 3.1 Lite announcement](https://blog.google/innovation-and-ai/technology/ai/veo-3-1-lite/) · [Veo 3.1 pricing](https://the-decoder.com/googles-veo-3-1-lite-cuts-video-generation-costs-by-more-than-half/) · [Google Flow credits](https://support.google.com/flow/answer/16526234?hl=en)
+- [Free image-to-video tools round-up](https://pexo.ai/blog/best-free-ai-image-to-video-5496)
+- [Gemini API pricing (keyframe model)](https://aistudio.google.com/docs/pricing)
 - [Santalum Aroma coming-soon site](https://santalum-coming-soon-3d-wine.vercel.app/)
