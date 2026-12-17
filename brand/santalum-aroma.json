@@ -1,0 +1,185 @@
+{
+  "brand_id": "santalum-aroma",
+  "source": {
+    "url": "https://santalum-coming-soon-3d-wine.vercel.app/",
+    "captured_on": "2026-12-17",
+    "method": "Rendered with a headless browser; colours and fonts read from computed styles; copy read from the live page text."
+  },
+  "identity": {
+    "name": "Santalum Aroma",
+    "legal_mark": "Santalum Aroma®",
+    "tagline": "Essence of Luxury Wood",
+    "hero_line": "Jewellery time cannot repeat.",
+    "sign_off": "Made with respect for the material. Designed for the life around it.",
+    "established": "1985",
+    "location": "Channapatna, Karnataka, India",
+    "location_note": "Channapatna is known as the Land of Toys, a historic wood-turning town.",
+    "founder_quote": {
+      "text": "We don't want to make sandalwood fashionable. We want people to understand why it matters.",
+      "attribution": "Fayaz Khan, Founder, Santalum Aroma"
+    },
+    "positioning": "An Indian house of sandalwood jewellery and objects. A steward of two heritage woods, not a fashion label.",
+    "logo": {
+      "description": "Line-art tree emblem (spreading canopy, monogram in the trunk) beside the wordmark 'Santalum Aroma' set in Gloock.",
+      "asset_url": "TODO: export the header SVG emblem (svg.brand__emblem) to /brand/assets/emblem.svg",
+      "rules": [
+        "Never redraw, regenerate or approximate the logo with an image model. Always place the supplied vector.",
+        "Emblem colour follows the active wood theme accent (sandalwood bronze or red sanders red).",
+        "Minimum clear space around the logo equals the emblem's width."
+      ]
+    }
+  },
+  "store_status": {
+    "value": "pre_launch",
+    "public_message": "Opening soon",
+    "primary_cta": "Join the Circle",
+    "cta_promise": "the opening, new collections, material stories and private previews",
+    "signup_fields": ["first name", "email", "WhatsApp (optional)"],
+    "notes": "No launch date, prices or checkout exist yet. Until store_status becomes 'live', ads must drive sign-ups, never purchases."
+  },
+  "materials": {
+    "sandalwood": {
+      "common_name": "Classic sandalwood",
+      "botanical": "Santalum album",
+      "family": "Santalaceae",
+      "origin": "Western Ghats of Karnataka, Tamil Nadu and Kerala",
+      "character": "Pale golden heartwood, fine even grain, rich in santalol, warm lasting fragrance.",
+      "approved_lines": [
+        "Fifteen years to form the oil you can smell from across a room.",
+        "The world's finest sandalwood grows here."
+      ],
+      "status_fact": "Slow-growing and assessed as Vulnerable. Harvest and trade are closely controlled.",
+      "visual_cues": ["pale gold", "honey", "fine straight grain", "fine golden powder"]
+    },
+    "red_sanders": {
+      "common_name": "Red sanders",
+      "botanical": "Pterocarpus santalinus",
+      "family": "Fabaceae",
+      "origin": "Endemic to India, Eastern Ghats of Andhra Pradesh",
+      "character": "Dense heartwood in deep red and warm brown, interlocked grain, little scent of its own.",
+      "approved_lines": [
+        "Red sanders grows nowhere else on earth.",
+        "Prized for its density and deep red colour."
+      ],
+      "status_fact": "Regulated internationally under CITES Appendix II.",
+      "visual_cues": ["oxblood", "deep red-brown", "interlocked figured grain", "high polish on turned forms"]
+    },
+    "shared_line": "Two woods, one name. They share a word, not a family."
+  },
+  "product_taxonomy": {
+    "categories": [
+      { "id": "jewellery", "label": "Jewellery", "examples": ["rings", "bracelets", "pendants", "hairpins", "earrings"] },
+      { "id": "beads_malas", "label": "Beads & malas", "examples": ["108-bead malas", "carved bead bracelets", "loose beads"] },
+      { "id": "carvings", "label": "Carvings", "examples": ["orchid and peony carvings", "carved landscapes", "figures"] },
+      { "id": "everyday_objects", "label": "Everyday objects", "examples": ["turned bowls", "vessels", "boxes", "combs"] },
+      { "id": "powder_material", "label": "Powder & material", "examples": ["sandalwood powder", "red sanders powder", "billets and blocks"] },
+      { "id": "gifting", "label": "Gifting", "examples": ["keepsake box sets", "paired-wood sets"] }
+    ]
+  },
+  "proof_points": {
+    "always_true": [
+      "Established 1985 in Channapatna.",
+      "Every piece is individually numbered and registered.",
+      "Every piece arrives in a sandalwood keepsake box with brass hinges, a velvet lining and a compartment for its record.",
+      "Each piece carries a record of material, source, batch, processing and certification.",
+      "Provenance documentation is available on request.",
+      "Made by hand in five steps: Select, Shape, Finish, Inspect, Present."
+    ],
+    "principles": {
+      "Material": "Grain, colour and density are gifts of the wood. We design around them, never over them.",
+      "Craft": "Proportion, touch and finish. Every object begins with the material and is made to be held.",
+      "Restraint": "Precious materials deserve quiet design. Less ornament, more material, more meaning."
+    },
+    "evidence_rule": "If there is evidence, we show it. If there isn't, we don't invent it."
+  },
+  "voice": {
+    "summary": "Measured, reflective, understated. Short declarative sentences. A poetic register is allowed when describing the wood itself.",
+    "spelling": "British/Indian English: jewellery, colour, centre, organise.",
+    "do": [
+      "Lead with the material, then the craft, then the object.",
+      "Use concrete sensory detail: grain, weight, fragrance, finish, warmth in the hand.",
+      "Use full stops in headlines. 'Turned in red sanders.' not 'Turned In Red Sanders!'",
+      "Let one idea carry the ad. Leave space."
+    ],
+    "dont": [
+      "No exclamation marks, emoji, ALL-CAPS shouting or urgency ('Hurry', 'Last chance', 'Limited stock').",
+      "No hype words: 'best', 'luxurious', 'stunning', 'must-have', 'premium quality', 'world-class', 'unbeatable'.",
+      "No discounts, prices, offers or launch dates unless supplied in the product or campaign data.",
+      "Do not call red sanders a type of sandalwood. They are botanically unrelated.",
+      "Do not make the brand sound fashionable or trendy."
+    ],
+    "lexicon_preferred": ["heartwood", "grain", "turned", "carved", "hand-finished", "numbered", "registered", "record", "keepsake", "material", "restraint", "made to be held", "made to be kept"],
+    "sample_headlines": [
+      "Carved by hand. Numbered for life.",
+      "Turned in red sanders.",
+      "Fifteen years in the heartwood.",
+      "Keep the box forever.",
+      "Material, craft, restraint."
+    ]
+  },
+  "visual_system": {
+    "themes": {
+      "sandalwood": {
+        "use_when": "Product is classic sandalwood, or material is unknown.",
+        "background": "#EADFCB",
+        "surface": "#F4ECDD",
+        "surface_alt": "#E1D2B8",
+        "ink": "#21160E",
+        "ink_soft": "#47372A",
+        "muted": "#6F5A46",
+        "accent": "#865A22",
+        "accent_light": "#B8894A",
+        "hairline": "#C9B493",
+        "dark_section_bg": "#21160E",
+        "dark_section_text": "#F1E5D0"
+      },
+      "red_sanders": {
+        "use_when": "Product is red sanders.",
+        "background": "#EFDAD3",
+        "surface": "#F6E3DD",
+        "surface_alt": "#F8ECE7",
+        "ink": "#2A1210",
+        "ink_soft": "#57302A",
+        "muted": "#84584F",
+        "accent": "#962519",
+        "accent_light": "#D6AAA1",
+        "hairline": "#D6AAA1",
+        "dark_section_bg": "#2A1210",
+        "dark_section_text": "#F6E3DD"
+      }
+    },
+    "typography": {
+      "display": { "family": "Gloock", "fallback": "Bodoni 72, Didot, Georgia, serif", "use": "Headlines. Tight tracking, sentence case, ends with a full stop.", "source": "Google Fonts" },
+      "sans": { "family": "Jost", "weights": [300, 350, 400, 500], "fallback": "Futura, Avenir Next, system-ui, sans-serif", "use": "Body, labels, CTA. Small labels in widely tracked uppercase (letter-spacing ~0.2em).", "source": "Google Fonts" },
+      "italic": { "family": "EB Garamond", "style": "italic", "fallback": "Garamond, Times New Roman, serif", "use": "Botanical names, short poetic lines, quotes.", "source": "Google Fonts" },
+      "devanagari": { "family": "Tiro Devanagari Sanskrit", "fallback": "Noto Serif Devanagari, serif", "use": "Only for verbatim Sanskrit lines already published by the brand.", "source": "Google Fonts" }
+    },
+    "shape_language": {
+      "corner_radius": 0,
+      "arch": "Tall arch frames (full round top, square bottom) are a signature motif for framing a product.",
+      "rules": "Thin hairline dividers, generous margins, centred or left-aligned editorial layouts. No badges, starbursts, ribbons, drop-shadowed buttons or gradients behind text."
+    },
+    "photography": {
+      "mood": "Warm, quiet, tactile still life. Soft directional window light from one side, gentle shadow, shallow depth of field.",
+      "surfaces": ["raw sandalwood billets", "fine sandalwood or red sanders powder", "linen", "handmade paper", "an open old book", "a lathe bench with shavings", "warm sand-coloured seamless backdrop"],
+      "props_allowed": ["the keepsake box with brass hinges", "a numbered record card", "loose beads", "wood shavings", "a single dried leaf"],
+      "people": "Hands only (an artisan's or wearer's hands). No faces unless the merchant supplies a model photo with rights.",
+      "signature_motif": "Small floating wood particles / dust motes, sparse, in the accent colour.",
+      "avoid": ["glossy studio white with harsh reflections", "neon or saturated colour", "plastic props", "busy patterned backgrounds", "deity images or religious idols as props", "smoke-filled 'spa' clichés", "gold glitter", "fake bokeh hearts or sparkles"]
+    }
+  },
+  "compliance": {
+    "never_claim": [
+      "Medicinal, therapeutic or health benefits (healing, cures, stress relief, immunity, skin treatment), including Ayurvedic benefit claims.",
+      "Certification, legal-origin, sustainability or 'ethically sourced' claims unless the product record supplies the evidence.",
+      "Prices, discounts, availability or delivery promises not supplied in campaign data.",
+      "That red sanders is sandalwood, or that red sanders has a strong fragrance.",
+      "Spiritual or religious powers of any product."
+    ],
+    "handle_with_care": [
+      "Religious and scriptural references: only quote lines the brand has already published, verbatim, with their attribution, and never pair them with a sales CTA in the same frame.",
+      "Regulated materials: red sanders is CITES Appendix II; sandalwood trade is controlled. Do not imply international shipping or export availability unless campaign data says so."
+    ],
+    "ai_disclosure": "Mark generated or edited imagery in file metadata (C2PA / IPTC 'digital source type') and follow each ad platform's AI-content disclosure setting."
+  }
+}

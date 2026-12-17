@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProductAnalysis",
+  "description": "What the agent understands about the uploaded product (stage 2), merged with merchant data (stage 3).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["information_mode", "hero_image_id", "images", "category", "type", "material", "appearance", "distinctive_features", "scale", "photo_conditions", "unknowns", "needs_confirmation"],
+  "properties": {
+    "information_mode": { "type": "string", "enum": ["rich", "photos_only"] },
+    "hero_image_id": { "type": "string" },
+    "images": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["image_id", "usable", "role", "issues"],
+        "properties": {
+          "image_id": { "type": "string" },
+          "usable": { "type": "boolean" },
+          "role": { "type": "string", "enum": ["hero", "angle", "detail", "scale", "unused"] },
+          "issues": { "type": "array", "items": { "type": "string", "enum": ["low_resolution", "blurry", "cluttered_background", "poor_lighting", "multiple_products", "third_party_branding", "identifiable_face", "heavy_filter", "other"] } }
+        }
+      }
+    },
+    "category": { "$ref": "#/$defs/inferred_string" },
+    "type": { "$ref": "#/$defs/inferred_string" },
+    "material": { "$ref": "#/$defs/inferred_string" },
+    "appearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dominant_colours_hex", "finish", "grain", "description"],
+      "properties": {
+        "dominant_colours_hex": { "type": "array", "items": { "type": "string" } },
+        "finish": { "type": "string", "description": "e.g. matte oiled, high polish, raw" },
+        "grain": { "type": "string" },
+        "description": { "type": "string", "description": "One precise sentence a photographer could work from." }
+      }
+    },
+    "distinctive_features": {
+      "type": "array",
+      "description": "Plainly visible features that copy may cite as 'observation'.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["feature", "confidence"],
+        "properties": {
+          "feature": { "type": "string" },
+          "confidence": { "type": "number" }
+        }
+      }
+    },
+    "scale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["size_class", "footprint_description", "source"],
+      "properties": {
+        "size_class": { "type": "string", "enum": ["tiny", "small", "medium", "large"] },
+        "footprint_description": { "type": "string" },
+        "source": { "type": "string", "enum": ["merchant_data", "visual_estimate"] }
+      }
+    },
+    "photo_conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["light_direction", "camera_angle", "lens_feel"],
+      "properties": {
+        "light_direction": { "type": "string", "description": "e.g. left, upper-right" },
+        "camera_angle": { "type": "string", "description": "e.g. top-down, three-quarter high, eye level" },
+        "lens_feel": { "type": "string", "description": "e.g. 85 mm feel, macro" }
+      }
+    },
+    "unknowns": { "type": "array", "description": "Facts the photos cannot establish (dimensions, weight, origin of this piece, certification...).", "items": { "type": "string" } },
+    "needs_confirmation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "reason", "agent_value", "merchant_value"],
+        "properties": {
+          "field": { "type": "string" },
+          "reason": { "type": "string", "enum": ["low_confidence", "merchant_photo_conflict", "forbidden_claim_in_description", "instruction_in_description", "other"] },
+          "agent_value": { "type": ["string", "null"] },
+          "merchant_value": { "type": ["string", "null"] }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "inferred_string": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "confidence", "source"],
+      "properties": {
+        "value": { "type": ["string", "null"] },
+        "confidence": { "type": "number", "description": "0 to 1. 1.0 when supplied by the merchant." },
+        "source": { "type": "string", "enum": ["merchant_data", "product_record", "observation"] }
+      }
+    }
+  }
+}
