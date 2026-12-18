@@ -1,6 +1,8 @@
 import { spawn } from "node:child_process";
 
 const FPS = 30;
+// Few encoder threads keep peak memory low enough for small (1 GB) hosting plans.
+const THREADS = process.env.FFMPEG_THREADS || "2";
 
 function run(cmd: string, args: string[]): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -10,9 +12,14 @@ function run(cmd: string, args: string[]): Promise<string> {
     p.stdout.on("data", (d) => (out += d));
     p.stderr.on("data", (d) => (err += d));
     p.on("error", reject);
-    p.on("close", (code) =>
-      code === 0 ? resolve(out) : reject(new Error(`${cmd} exited ${code}: ${err.slice(-1500)}`)),
-    );
+    p.on("close", (code, signal) => {
+      if (code === 0) return resolve(out);
+      const why =
+        signal === "SIGKILL"
+          ? "was killed, most likely out of memory (video editing needs about 1 GB of RAM)"
+          : `exited ${code ?? signal}`;
+      reject(new Error(`${cmd} ${why}: ${err.slice(-1500)}`.trim()));
+    });
   });
 }
 
@@ -48,7 +55,7 @@ export async function codeMotionClip(opts: {
     "-vf",
     `scale=${opts.w * 2}:${opts.h * 2}:force_original_aspect_ratio=increase,crop=${opts.w * 2}:${opts.h * 2},` +
       `zoompan=z='${z}':x='${x}':y='${y}':d=1:s=${opts.w}x${opts.h}:fps=${FPS},format=yuv420p`,
-    "-frames:v", String(N), "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", opts.out,
+    "-frames:v", String(N), "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-threads", THREADS, opts.out,
   ]);
 }
 
@@ -107,9 +114,9 @@ export async function assemble(opts: {
 
   await ffmpeg([
     ...args,
-    "-filter_complex", filters.join(";"),
+    "-filter_complex_threads", "1", "-filter_complex", filters.join(";"),
     "-map", "[vout]", "-map", `${ai}:a`,
-    "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-r", String(FPS),
+    "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-threads", THREADS, "-pix_fmt", "yuv420p", "-r", String(FPS),
     "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart",
     opts.out,
   ]);

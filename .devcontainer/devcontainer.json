@@ -1,0 +1,15 @@
+{
+  "name": "AdEngine demo",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "hostRequirements": { "cpus": 2, "memory": "4gb" },
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg && cd adengine && npm ci && npm run build",
+  "postAttachCommand": { "adengine": "cd adengine && npm start" },
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "AdEngine", "onAutoForward": "openBrowser" }
+  },
+  "containerEnv": { "NEXT_TELEMETRY_DISABLED": "1" },
+  "customizations": {
+    "codespaces": { "openFiles": ["adengine/README.md"] }
+  }
+}
