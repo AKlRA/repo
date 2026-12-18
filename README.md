@@ -8,6 +8,7 @@ The first store it is designed for is **Santalum Aroma**, a maker of sandalwood 
 
 | Path | Contents |
 |---|---|
+| [`adengine/`](adengine/) | **Working demo app** (Next.js): add product → AI plan, images, video → owner approval → post. Runs free in demo mode without keys; see its README |
 | [`docs/BLUEPRINT.md`](docs/BLUEPRINT.md) | Hybrid design: models, owner flow, rules, pipeline, posting and ads APIs, guardrails, architecture, cost in ₹, free pilot, build plan |
 | [`prompts/agent-system-prompt.md`](prompts/agent-system-prompt.md) | System prompt for the creative step (Claude Opus 5.5) |
 | [`prompts/video-prompts.md`](prompts/video-prompts.md) | Veo 3.1 Lite shot templates, motion library and retry ladder |
@@ -18,4 +19,4 @@ The first store it is designed for is **Santalum Aroma**, a maker of sandalwood 
 
 ## Status
 
-Phase 0, design. No runtime code yet; see the roadmap in the blueprint.
+Phase 1 demo built: [`adengine/`](adengine/) runs the whole owner flow for any brand. Every AI step has a free local stand-in, so it works without keys. Claude, Nano Banana, Veo and Meta posting switch on as keys are added. Production hardening (database, auth, separate worker, paid-campaign APIs) is listed at the end of [`adengine/README.md`](adengine/README.md).

@@ -1,0 +1,52 @@
+{
+  "brand_id": "demo-store",
+  "identity": {
+    "name": "Demo Store",
+    "tagline": "Everyday things, made well",
+    "location": "India"
+  },
+  "store_status": {
+    "value": "live",
+    "primary_cta": "Shop now"
+  },
+  "product_taxonomy": {
+    "categories": [
+      { "id": "home", "label": "Home" },
+      { "id": "accessories", "label": "Accessories" },
+      { "id": "gifts", "label": "Gifts" }
+    ]
+  },
+  "proof_points": {
+    "always_true": ["Free delivery across India on orders above ₹999.", "7-day easy returns."]
+  },
+  "voice": {
+    "summary": "Friendly, clear, confident. Short sentences.",
+    "spelling": "British/Indian English.",
+    "do": ["Lead with what the product does for the customer.", "Keep headlines short."],
+    "dont": ["No exclamation marks or emoji.", "No discounts unless supplied in product data."],
+    "sample_headlines": ["Made for every day.", "Small things, done well."]
+  },
+  "visual_system": {
+    "themes": {
+      "default": {
+        "background": "#F3F1EE",
+        "surface": "#FFFFFF",
+        "ink": "#17181A",
+        "ink_soft": "#3B3D42",
+        "accent": "#2F5D50",
+        "accent_light": "#9DBFB4",
+        "hairline": "#D9D6D0",
+        "dark_section_bg": "#17181A",
+        "dark_section_text": "#F3F1EE"
+      }
+    },
+    "photography": {
+      "mood": "Bright, clean, natural daylight; simple tabletop scenes.",
+      "signature_motif": "",
+      "avoid": ["clutter", "neon colours", "busy patterns"]
+    }
+  },
+  "compliance": {
+    "never_claim": ["Health or medical benefits.", "Prices or discounts not supplied in product data."]
+  }
+}
