@@ -1,6 +1,6 @@
 # Keyframe (still image) prompt templates
 
-Every video shot starts from a still keyframe. These templates make those keyframes: an empty scene plate, then the merchant's real product composited in, then a masked harmonise pass. The finished keyframes become the first and last frames for image-to-video (see `video-prompts.md`), and the empty plates become tier-A environment plates.
+These templates make the still posts and the video keyframes with Nano Banana 3: first an empty scene plate, then the store's real product composited in, then a masked harmonise pass. A finished keyframe is the starting image for Veo's `animate_keyframe` mode, and an empty plate is the starting image for `empty_scene_overlay` (see `video-prompts.md`). The same finished keyframes, with text added in code, are the still posts.
 
 The agent fills these templates and sends them through the `ImageProvider` interface (default: Nano Banana 3). They are written as plain-language photography direction, which is what current editing models follow best. The agent never asks the image model for text, logos, numbers or the product itself (except in the reference-edit path below).
 
@@ -10,7 +10,7 @@ Slots come from the brand profile (`brand.*`), the product analysis (`product.*`
 
 ## 1. Scene plate (composite-first, default)
 
-Used in stage 6 (keyframes). The product photo is sent **as a reference for light and angle only**. The output must not contain the product.
+Used in pipeline step 4 (keyframes). The product photo is sent **as a reference for light and angle only**. The output must not contain the product.
 
 ```text
 Create an empty product-photography set for a still life, with no product in it.
